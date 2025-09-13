@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📆 Time 'Till</title>
+    <style>
+        :root {
+            --bg-dark: #131313;
+            --text-light: #FFFFFF;
+            --text-secondary: #E0E0E0;
+            --primary-accent: #3d52ff;
+            --secondary-accent: #9e01ff;
+            --card-bg: #1e1e1e;
+            --input-bg: #2a2a2a;
+            --border-color: #333;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --gradient: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(61, 82, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(158, 1, 255, 0.1) 0%, transparent 50%);
+        }
+
+        main {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        main:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            animation: fadeInUp 0.6s ease 0.1s both;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            min-height: 48px;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(61, 82, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .date-input:hover {
+            border-color: var(--primary-accent);
+            transform: translateY(-1px);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--input-bg), rgba(61, 82, 255, 0.05));
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-accent);
+        }
+
+        .result-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover .result-value {
+            transform: scale(1.05);
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .countdown-info {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(61, 82, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(61, 82, 255, 0.2);
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        .countdown-info p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .updating {
+            animation: pulse 0.3s ease;
+        }
+
+        /* Mobile Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 0.75rem;
+            }
+
+            main {
+                padding: 2rem 1.5rem;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+
+            .date-input {
+                padding: 0.875rem 1rem;
+                font-size: 1rem;
+            }
+
+            .result-value {
+                font-size: 2rem;
+            }
+
+            .result-label {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 1.5rem 1rem;
+                border-radius: 16px;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .result-card {
+                padding: 1.25rem;
+            }
+
+            .result-value {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Larger screens - show results in grid */
+        @media (min-width: 600px) {
+            .results {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus indicators for better accessibility */
+        .date-input:focus-visible {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header class="header">
+            <h1>Time 'Till</h1>
+            <p>Calculate the time between now and your chosen date</p>
+        </header>
+
+        <section class="input-section">
+            <div class="input-group">
+                <label for="targetDate">Select Target Date</label>
+                <input 
+                    type="date" 
+                    id="targetDate" 
+                    class="date-input"
+
+
+                    
+#Pre-Selected Date
+value="2025-10-17"
+
+
+
+
+
+                >
+            </div>
+        </section>
+
+        <section class="results">
+            <div class="result-card">
+                <div class="result-value" id="daysValue">0</div>
+                <div class="result-label">Days</div>
+            </div>
+            <div class="result-card">
+                <div class="result-value" id="weeksValue">0.0</div>
+                <div class="result-label">Weeks</div>
+            </div>
+            <div class="result-card">
+                <div class="result-value" id="monthsValue">0.00</div>
+                <div class="result-label">Months</div>
+            </div>
+        </section>
+
+        <div class="countdown-info">
+            <p>Calculations update automatically as you change the date</p>
+        </div>
+    </main>
+
+    <script>
+        class DateCalculator {
+            constructor() {
+                this.targetDateInput = document.getElementById('targetDate');
+                this.daysValue = document.getElementById('daysValue');
+                this.weeksValue = document.getElementById('weeksValue');
+                this.monthsValue = document.getElementById('monthsValue');
+                
+                this.init();
+            }
+
+            init() {
+                // Set initial date to October 17, 2025
+                this.targetDateInput.value = '2025-10-17';
+                
+                // Calculate initial values
+                this.calculateDifferences();
+                
+                // Add event listener for real-time updates
+                this.targetDateInput.addEventListener('input', () => {
+                    this.calculateDifferences();
+                    this.addUpdateAnimation();
+                });
+            }
+
+            calculateDifferences() {
+                const targetDate = new Date(this.targetDateInput.value);
+                const currentDate = new Date();
+                
+                // Reset time to start of day for both dates for consistent calculations
+                targetDate.setHours(0, 0, 0, 0);
+                currentDate.setHours(0, 0, 0, 0);
+                
+                const timeDifference = targetDate.getTime() - currentDate.getTime();
+                
+                // Calculate days
+                const days = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+                
+                // Calculate weeks (to 1 decimal place)
+                const weeks = (days / 7).toFixed(1);
+                
+                // Calculate months (to 2 decimal places)
+                // More accurate month calculation considering varying month lengths
+                const months = this.calculateMonths(currentDate, targetDate).toFixed(2);
+                
+                // Update display
+                this.daysValue.textContent = days;
+                this.weeksValue.textContent = weeks;
+                this.monthsValue.textContent = months;
+            }
+
+            calculateMonths(startDate, endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                
+                let months = (end.getFullYear() - start.getFullYear()) * 12;
+                months += end.getMonth() - start.getMonth();
+                
+                // Adjust for partial months
+                const dayDifference = end.getDate() - start.getDate();
+                const daysInStartMonth = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+                
+                months += dayDifference / daysInStartMonth;
+                
+                return months;
+            }
+
+            addUpdateAnimation() {
+                // Add animation class to result cards
+                const resultCards = document.querySelectorAll('.result-card');
+                resultCards.forEach(card => {
+                    card.classList.add('updating');
+                    setTimeout(() => {
+                        card.classList.remove('updating');
+                    }, 300);
+                });
+            }
+        }
+
+        // Initialize the calculator when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new DateCalculator();
+        });
+
+        // Update calculations every minute to keep "now" current
+        setInterval(() => {
+            if (window.calculator) {
+                window.calculator.calculateDifferences();
+            }
+        }, 60000);
+
+        // Store calculator instance globally for interval access
+        document.addEventListener('DOMContentLoaded', () => {
+            window.calculator = new DateCalculator();
+        });
+    </script>
+</body>
+</html>
